@@ -157,6 +157,11 @@ public sealed partial class MainViewModel : ObservableObject
         {
             // Expected when the window closes mid-refresh.
         }
+        catch (Exception ex)
+        {
+            // Keep the poll loop alive even if something unforeseen goes wrong.
+            ErrorMessage = $"Unexpected error while refreshing: {ex.Message}";
+        }
         finally
         {
             IsLoading = false;
