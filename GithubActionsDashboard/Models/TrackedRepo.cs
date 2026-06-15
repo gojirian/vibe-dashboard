@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace GithubActionsDashboard.Models;
 
 /// <summary>
@@ -6,5 +8,6 @@ namespace GithubActionsDashboard.Models;
 public sealed record TrackedRepo(string Owner, string Repo)
 {
     /// <summary>The canonical <c>owner/repo</c> form, e.g. <c>octocat/Hello-World</c>.</summary>
+    [JsonIgnore]
     public string FullName => $"{Owner}/{Repo}";
 }
