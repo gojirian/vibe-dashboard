@@ -1,0 +1,132 @@
+<UserControl x:Class="GithubActionsDashboard.Views.ConfigView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
+        <StackPanel MaxWidth="640" HorizontalAlignment="Left">
+
+            <!-- GitHub token -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="GitHub token" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="A fine-grained PAT with Actions: Read + Metadata: Read, or a classic token with repo scope. It is stored in Windows Credential Manager, never in a file."
+                               TextWrapping="Wrap" Margin="0,0,0,12"
+                               Foreground="{StaticResource SecondaryTextBrush}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding TokenInput, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputBox}" />
+                        <Button Grid.Column="1" Content="Save token"
+                                Command="{Binding SetTokenCommand}"
+                                Style="{StaticResource PrimaryButton}"
+                                Margin="8,0,0,0" />
+                    </Grid>
+
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="No token set" />
+                                    <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsTokenSet}" Value="True">
+                                            <Setter Property="Text" Value="A token is saved" />
+                                            <Setter Property="Foreground" Value="{StaticResource SuccessTextBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Button Grid.Column="1" Content="Clear token"
+                                Command="{Binding ClearTokenCommand}"
+                                Style="{StaticResource SecondaryButton}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Tracked repositories -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Tracked repositories" Style="{StaticResource SectionTitle}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0"
+                                 Style="{StaticResource InputBox}"
+                                 Text="{Binding NewRepoText, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding AddRepoCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Button Grid.Column="1" Content="Add"
+                                Command="{Binding AddRepoCommand}"
+                                Style="{StaticResource PrimaryButton}"
+                                Margin="8,0,0,0" />
+                    </Grid>
+                    <TextBlock Text="Enter as owner/repo, e.g. octocat/Hello-World"
+                               FontSize="12" Margin="2,6,0,0"
+                               Foreground="{StaticResource SecondaryTextBrush}" />
+                    <TextBlock Text="{Binding ValidationMessage}"
+                               FontSize="12" Margin="2,6,0,0" TextWrapping="Wrap"
+                               Foreground="{StaticResource ErrorTextBrush}"
+                               Visibility="{Binding ValidationMessage, Converter={StaticResource StringToVisibility}}" />
+
+                    <ItemsControl ItemsSource="{Binding Repos}" Margin="0,12,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource AppBackgroundBrush}"
+                                        BorderBrush="{StaticResource BorderBrush}"
+                                        BorderThickness="1" CornerRadius="6"
+                                        Padding="12,8" Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding FullName}"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource PrimaryTextBrush}" />
+                                        <Button Grid.Column="1" Content="Remove"
+                                                Command="{Binding DataContext.RemoveRepoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource SecondaryButton}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Poll interval -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Refresh interval" Style="{StaticResource SectionTitle}" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBox Width="80"
+                                 Style="{StaticResource InputBox}"
+                                 Text="{Binding PollIntervalSeconds, UpdateSourceTrigger=LostFocus}" />
+                        <TextBlock Text="seconds" VerticalAlignment="Center" Margin="8,0,0,0"
+                                   Foreground="{StaticResource SecondaryTextBrush}" />
+                    </StackPanel>
+                    <TextBlock Text="The dashboard refreshes automatically on this interval (minimum 5 seconds)."
+                               FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"
+                               Foreground="{StaticResource SecondaryTextBrush}" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
